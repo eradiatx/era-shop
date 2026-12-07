@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Era Shop</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js"></script>
+<script id="emoji-runtime" async src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js"></script>
 <link rel="preconnect" href="https://era-shop-bot.erashop.workers.dev" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,13 +25,12 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);color:var(--text)}
-body{font-family:Inter,-apple-system,"SF Pro Display",system-ui,sans-serif;font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;background:var(--bg)}
+body{font-family:Inter,-apple-system,"SF Pro Display",system-ui,sans-serif;font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;overflow-x:clip;background:var(--bg)}
 button,input{font:inherit;color:inherit;background:none;border:0;outline:none}
 button{cursor:pointer}
 .app{padding:12px var(--pad) calc(120px + var(--safe-b))}
 .view{display:none}
-.view.on{display:block;animation:fade .35s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view.on{display:block}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* ---------- анимированные эмодзи (Lottie из Telegram) ---------- */
@@ -42,13 +41,13 @@ button{cursor:pointer}
 /* ---------- шапка как на витрине образца ---------- */
 .hero{position:relative;height:clamp(220px,30vw,440px);border-radius:30px;overflow:hidden;isolation:isolate;background:#111}
 /* обои: картинка чётко на всю шапку, у каждой своя точка фокуса */
-.hero-wall{position:absolute;inset:0;z-index:-2;overflow:hidden;transition:opacity .6s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
-.hero-wall.enter{opacity:0;transform:scale(1.08)}
+.hero-wall{position:absolute;inset:0;overflow:hidden;transition:opacity .6s ease}
+.hero-wall.enter{opacity:0}
 .hw-main{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
   linear-gradient(0deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,0) 55%),
   linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 35%)}
-.hero-in{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,2vw,26px)}
+.hero-in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,2vw,26px)}
 .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hero-name{font-size:clamp(17px,1.6vw,22px);font-weight:700;letter-spacing:-.02em}
 .hero-btns{display:flex;align-items:center;gap:8px}
@@ -74,13 +73,13 @@ button{cursor:pointer}
 .chip.on{background:var(--text);color:#0a0a0a}
 
 /* ---------- карточки товаров ---------- */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
-.card{position:relative;text-align:left;background:var(--card);border-radius:var(--radius);padding:clamp(16px,1.6vw,22px);min-height:clamp(196px,17vw,250px);display:flex;flex-direction:column;overflow:hidden;transition:transform .18s ease;animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.card{position:relative;text-align:left;background:var(--card);border-radius:var(--radius);padding:clamp(16px,1.6vw,22px);min-height:clamp(196px,17vw,250px);display:flex;flex-direction:column;overflow:hidden;transition:transform .18s ease}
 .card:active{transform:scale(.97)}
 .card.wide{grid-column:1/-1;min-height:clamp(170px,14vw,220px)}
 .c-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .c-title{margin-top:auto;padding-top:14px;font-size:clamp(15.5px,1.45vw,19px);font-weight:500;line-height:1.3}
-.c-bot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:10px}
+.c-bot{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;margin-top:10px}
 .price{font-size:clamp(22px,2.1vw,28px);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .price i{font-style:normal;font-size:.62em;color:var(--muted);font-weight:600;margin-left:3px}
 .price small{font-size:.55em;color:var(--muted);font-weight:500;margin-right:4px}
@@ -104,7 +103,7 @@ button{cursor:pointer}
 .ico[data-i=claude] svg{animation:i-claude 9s linear infinite}
 @keyframes i-claude{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
 .ico[data-i=gemini] svg{animation:i-gemini 3.4s ease-in-out infinite}
-@keyframes i-gemini{0%,100%{transform:scale(1) rotate(0);filter:hue-rotate(0)}50%{transform:scale(.8) rotate(45deg);filter:hue-rotate(35deg)}}
+@keyframes i-gemini{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.8) rotate(45deg)}}
 
 /* ---------- страница товара (как у образца) ---------- */
 .pp-back{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border-radius:99px;background:var(--card);font-size:14px;font-weight:600;color:var(--muted);margin:2px 0 6px}
@@ -261,8 +260,8 @@ button{cursor:pointer}
 /* ---------- шторка (обои, покупка) ---------- */
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);opacity:0;pointer-events:none;transition:opacity .3s,backdrop-filter .4s,-webkit-backdrop-filter .4s;z-index:30}
 .shade.on{opacity:1;pointer-events:auto;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;background:#121214;border-radius:28px 28px 0 0;padding:10px var(--pad) calc(22px + var(--safe-b));transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.2,1);z-index:31}
-.sheet.on{transform:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;background:#121214;border-radius:28px 28px 0 0;padding:10px var(--pad) calc(22px + var(--safe-b));transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.2,1);pointer-events:none;z-index:31}
+.sheet.on{transform:none;pointer-events:auto}
 .grab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.18);margin:0 auto 18px}
 .sh-t{font-size:22px;font-weight:800;letter-spacing:-.02em}
 .sh-s{color:var(--muted);font-size:14.5px;margin:4px 0 18px}
@@ -382,12 +381,18 @@ button{cursor:pointer}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-200%);opacity:0;background:#f5f5f7;color:#0a0a0a;padding:12px 18px;border-radius:16px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.2,.9,.2,1),opacity .3s;z-index:50;max-width:calc(100% - 32px);text-align:center}
 .toast.on{transform:translate(-50%,0);opacity:1}
 
-@media (prefers-reduced-motion:reduce){.ico svg,.ico svg *,.s-yt,.bell svg{animation:none!important}}
+@media (hover:none) and (pointer:coarse){
+  .hbtn,.bal-plus,.pf-bal,.nav-pill,.nav-solo,.shade,.shade.on{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .hbtn:not(.on),.bal-plus{background:rgba(0,0,0,.52)}
+  .nav-pill,.nav-solo{background:rgba(30,30,34,.97)}
+  .shade{background:rgba(0,0,0,.64);transition:opacity .3s}
+}
+@media (prefers-reduced-motion:reduce){.ico svg,.ico svg *,.s-yt,.bell svg{animation:none!important}.hero-wall{transition:none}}
 @media (max-width:360px){.nav-pill button{width:66px}.card{min-height:180px}}
 </style>
 </head>
 <body>
-<canvas id="snow"></canvas>
+<canvas id="snow" hidden></canvas>
 <div class="app">
 
   <!-- ===== Магазин ===== -->
@@ -401,7 +406,11 @@ button{cursor:pointer}
           porsche:['wallpapers/porsche.jpg','50% 38%'], ski:['wallpapers/ski.jpg','50% 50%'], bateman:['wallpapers/bateman.jpg','50% 27%'],
           moon:['wallpapers/moon.jpg','50% 14%'] }, w = null;
         try { w = localStorage.getItem('era_wall'); } catch (e) {}
-        var x = W[w] || W.standard, i = document.getElementById('hw0');
+        var x = Object.prototype.hasOwnProperty.call(W, w) ? W[w] : W.standard, i = document.getElementById('hw0');
+        if (x !== W.standard) i.addEventListener('error', function(){
+          i.style.objectPosition = W.standard[1]; i.src = W.standard[0];
+          try { localStorage.removeItem('era_wall'); } catch (e) {}
+        }, { once:true });
         i.style.objectPosition = x[1]; i.src = x[0];
       })();
       </script>
@@ -673,7 +682,7 @@ const tg = window.Telegram && window.Telegram.WebApp;
 const inTg = !!(tg && tg.initData);
 const BG = '#000000';
 if (tg){
-  tg.ready(); tg.expand();
+  try{ tg.expand(); }catch(e){}
   try{ tg.setHeaderColor(BG); tg.setBackgroundColor(BG); tg.setBottomBarColor && tg.setBottomBarColor(BG); }catch(e){}
   try{ tg.disableVerticalSwipes && tg.disableVerticalSwipes(); }catch(e){}
 }
@@ -723,24 +732,42 @@ async function post(path, data){
 /* ====== Анимированные эмодзи Telegram (Lottie) ====== */
 const ANIM = {};
 const loadAnim = ch => ANIM[ch] ||= fetch(`${CONFIG.api}/api/anim/${encodeURIComponent(ch)}`).then(r => { if (!r.ok) throw 0; return r.text(); });
+function animateEmoji(el){
+  if (!window.lottie || reduceMotion || el.dataset.loading) return;
+  el.dataset.loading = 1;
+  const ch = el.dataset.emo;
+  loadAnim(ch).then(txt => {
+    if (!el.isConnected || (io && !el._visible)) { delete el.dataset.loading; return; }
+    const data = JSON.parse(txt);
+    el.textContent = ''; el.classList.remove('txt');
+    el._anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: !document.hidden,
+      animationData: data, rendererSettings: { progressiveLoad: true } });
+  }).catch(() => { el.textContent = ch; el.classList.add('txt'); });
+}
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
-  const a = e.target._anim; if (!a || reduceMotion) return; e.isIntersecting ? a.play() : a.pause();
+  const el = e.target;
+  el._visible = e.isIntersecting;
+  if (el._anim) (el._visible && !document.hidden) ? el._anim.play() : el._anim.pause();
+  else if (el._visible) animateEmoji(el);
 })) : null;
 const emo = (ch, cls = '') => `<span class="emo ${cls}" data-emo="${ch}"></span>`;
 function hydrate(root = document){
   root.querySelectorAll('.emo:not([data-ok])').forEach(el => {
     el.dataset.ok = 1;
-    const ch = el.dataset.emo;
-    const fallback = () => { el.textContent = ch; el.classList.add('txt'); };
-    if (!window.lottie) return fallback();
-    loadAnim(ch).then(txt => {
-      if (!el.isConnected) return;
-      el._anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: !reduceMotion,
-        animationData: JSON.parse(txt), rendererSettings: { progressiveLoad: true } });
-      io && io.observe(el);
-    }).catch(fallback);
+    el.textContent = el.dataset.emo; el.classList.add('txt');
+    if (reduceMotion) return;
+    if (io) io.observe(el);
+    else animateEmoji(el);
   });
 }
+$('#emoji-runtime').addEventListener('load', () => {
+  $$('.emo[data-ok]').forEach(el => { if (!io || el._visible) animateEmoji(el); });
+});
+document.addEventListener('visibilitychange', () => {
+  $$('.emo[data-ok]').forEach(el => {
+    if (el._anim) (!document.hidden && (!io || el._visible)) ? el._anim.play() : el._anim.pause();
+  });
+});
 function setHTML(el, html){
   el.querySelectorAll('.emo').forEach(x => { try{ x._anim && x._anim.destroy(); io && io.unobserve(x); }catch(e){} });
   el.innerHTML = html;
@@ -763,9 +790,9 @@ function stockInfo(p){
 }
 const priceHtml = p => p.price == null ? 'скоро' : p.price === 0 ? 'Бесплатно' : `${p.from ? '<small>от</small>' : ''}${rub(p.price)}<i>₽${p.unit || ''}</i>`;
 
-function card(p, i){
+function card(p){
   const s = stockInfo(p);
-  return `<button class="card ${p.wide ? 'wide' : ''} ${s.off ? 'off' : ''}" data-id="${p.id}" style="animation-delay:${i*40}ms">
+  return `<button class="card ${p.wide ? 'wide' : ''} ${s.off ? 'off' : ''}" data-id="${p.id}">
       <div class="c-top">${picon(p)}${p.badge ? `<span class="badge">${p.badge}</span>` : ''}</div>
       <div class="c-title">${p.short || p.title}</div>
       ${S.ratings[p.id] ? `<div class="c-rate"><i>★</i> ${S.ratings[p.id].avg.toFixed(1)} · ${S.ratings[p.id].count} ${plural(S.ratings[p.id].count, ['отзыв','отзыва','отзывов'])}</div>` : ''}
@@ -782,7 +809,7 @@ function renderGrid(){
   const list = PRODUCTS.filter(p => !S.hidden.has(p.id) && (cat === 'all' || p.cat === cat));
   // широкая карточка — во «Все» и в разделе, где она одна (Приватка, пока вторая скрыта);
   // если в разделе несколько товаров — все одного размера, парами
-  setHTML($('#grid'), list.map((p, i) => card(cat === 'all' || list.length === 1 ? p : { ...p, wide: false }, i)).join('') || `<div class="empty-f">Здесь пока ничего нет</div>`);
+  setHTML($('#grid'), list.map(p => card(cat === 'all' || list.length === 1 ? p : { ...p, wide: false })).join('') || `<div class="empty-f">Здесь пока ничего нет</div>`);
 }
 $('#chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
@@ -834,12 +861,12 @@ window.addEventListener('popstate', () => {
 if (tg && tg.BackButton) tg.BackButton.onClick(back);
 const backBtn = () => inTg ? '' : `<button class="pp-back" data-act="back">${SVG.back}Назад</button>`;
 
-// меню становится компактнее, когда листаешь вниз
-let lastY = 0;
+// Границы разнесены, чтобы панель не перескакивала при каждом движении инерции.
 window.addEventListener('scroll', () => {
-  const y = window.scrollY;
-  if (!sub) $('#nav').classList.toggle('compact', y > 80 && y > lastY);
-  lastY = y;
+  if (sub) return;
+  const y = window.scrollY, nav = $('#nav');
+  if (y > 100) nav.classList.add('compact');
+  else if (y < 65) nav.classList.remove('compact');
 }, { passive: true });
 
 /* ====== Страница товара ====== */
@@ -1022,26 +1049,35 @@ $('#buybar').addEventListener('click', e => {
 });
 
 /* ====== Шторка ====== */
+let y0 = null;
+function resetSheetDrag(){
+  y0 = null;
+  $('#sheet').style.transform = '';
+}
 function openSheet(html){
+  resetSheetDrag();
   setHTML($('#sheet'), `<div class="grab"></div>` + html);
   $('#shade').classList.add('on'); $('#sheet').classList.add('on');
   if (tg && tg.BackButton) tg.BackButton.show();
 }
 function closeSheet(){
+  resetSheetDrag();
   $('#shade').classList.remove('on'); $('#sheet').classList.remove('on');
   if (tg && tg.BackButton && !sub) tg.BackButton.hide();
 }
 $('#shade').addEventListener('click', closeSheet);
-let y0 = null;
-$('#sheet').addEventListener('touchstart', e => { if ($('#sheet').scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
+$('#sheet').addEventListener('touchstart', e => { y0 = $('#sheet').scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
 $('#sheet').addEventListener('touchmove', e => {
   if (y0 == null) return; const d = e.touches[0].clientY - y0;
-  if (d > 0) $('#sheet').style.transform = `translateY(${d}px)`;
+  $('#sheet').style.transform = d > 0 ? `translateY(${d}px)` : '';
 }, { passive: true });
 $('#sheet').addEventListener('touchend', e => {
-  if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; y0 = null;
-  $('#sheet').style.transform = ''; if (d > 90) closeSheet();
+  if (y0 == null) return;
+  const d = e.changedTouches[0].clientY - y0;
+  resetSheetDrag();
+  if (d > 90) closeSheet();
 });
+$('#sheet').addEventListener('touchcancel', resetSheetDrag, { passive: true });
 
 /* ====== Покупка с баланса ====== */
 let promo = null;           // применённый промокод: { code, discount, total, label }
@@ -1271,7 +1307,7 @@ function renderOrders(){
   if (!n){
     const rec = PRODUCTS.filter(p => p.price != null && !stockInfo(p).off && !S.hidden.has(p.id)).slice(0, 4);
     return setHTML($('#v-orders'), head + sc + `<div class="sec">Советуем начать с</div>
-      <div class="grid">${rec.map((p, i) => card({ ...p, wide:false }, i)).join('')}</div>
+      <div class="grid">${rec.map(p => card({ ...p, wide:false })).join('')}</div>
       <div class="center"><button class="btn" data-go="shop">В магазин</button></div>`);
   }
   setHTML($('#v-orders'), head + (sc ? sc + `<div class="sec">История покупок</div>` : '') + S.orders.map((o, i) => {
@@ -1288,24 +1324,41 @@ function renderOrders(){
 }
 
 /* ====== Обои шапки ====== */
-let wallId = 'standard';
-function setWall(id, animate = true){
+let wallId = 'standard', wallLoad = 0;
+async function setWall(id, animate = true){
   const w = WALLS.find(x => x.id === id) || WALLS[0];
+  const load = ++wallLoad;
+  const img = new Image();
+  img.className = 'hw-main'; img.alt = ''; img.style.objectPosition = w.pos;
+  const loaded = new Promise((resolve, reject) => {
+    img.onload = resolve; img.onerror = reject;
+  });
+  img.src = w.src;
+  try{
+    await loaded;
+    if (img.decode) await img.decode();
+  }catch(e){
+    if (load === wallLoad && animate) toast('Не удалось загрузить обои. Попробуй ещё раз.');
+    return false;
+  }
+  if (load !== wallLoad) return false;
+
   wallId = w.id;
   const old = $('#hero-wall'), layer = document.createElement('div');
-  layer.className = 'hero-wall' + (animate ? ' enter' : '');
-  layer.innerHTML = `<img class="hw-main" alt="" style="object-position:${w.pos || '50% 50%'}">`;
-  const img = layer.firstChild;
-  img.onload = () => {
-    old.id = ''; layer.id = 'hero-wall';
-    old.after(layer);
-    if (animate){
-      layer.getBoundingClientRect();          // зафиксировать начальное состояние, чтобы сработал переход
-      layer.classList.remove('enter');
-      setTimeout(() => old.remove(), 900);
-    } else old.remove();
-  };
-  img.src = w.src;
+  old.style.transition = 'none';
+  old.classList.remove('enter');
+  $$('#hero .hero-wall:not(#hero-wall)').forEach(el => el.remove());
+  const fade = animate && !reduceMotion;
+  layer.className = 'hero-wall' + (fade ? ' enter' : '');
+  layer.append(img);
+  old.removeAttribute('id'); layer.id = 'hero-wall';
+  old.after(layer);
+  if (fade){
+    layer.getBoundingClientRect();
+    layer.classList.remove('enter');
+    setTimeout(() => old.remove(), 700);
+  } else old.remove();
+  return true;
 }
 function openWalls(){
   openSheet(`<div class="sh-t">Обои</div><div class="sh-s">Фон карточки на витрине</div>
@@ -1314,13 +1367,22 @@ function openWalls(){
 
 /* ====== Новогодняя тема: снег ====== */
 const Snow = (() => {
-  const cv = $('#snow'), ctx = cv.getContext('2d');
-  let flakes = [], raf = 0, on = false, W = 0, H = 0;
+  const cv = $('#snow');
+  let ctx;
+  try{ ctx = cv.getContext('2d'); }catch(e){}
+  if (!ctx || reduceMotion){
+    $('#b-snow').disabled = true;
+    return { on: false, set(){} };
+  }
+  const flakes = [];
+  let raf = 0, lastFrame = 0, on = false, lost = false, W = 0, H = 0, scale = 0;
   function size(){
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
+    const w = innerWidth, h = innerHeight;
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1000000 / Math.max(1, w * h)));
+    if (w === W && h === H && dpr === scale) return;
+    W = w; H = h; scale = dpr;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.min(140, Math.round(W * H / 9000));
+    const n = Math.min(100, Math.round(W * H / 10000));
     while (flakes.length < n) flakes.push(make(true));
     flakes.length = n;
   }
@@ -1330,11 +1392,14 @@ const Snow = (() => {
       vy: .35 + Math.random() * .9, sw: Math.random() * Math.PI * 2, sa: .3 + Math.random() * .8, a: .45 + Math.random() * .5,
       glyph, rot: Math.random() * 6, vr: (Math.random() - .5) * .02 };
   }
-  function frame(){
+  function frame(ts){
+    raf = requestAnimationFrame(frame);
+    if (ts - lastFrame < 32) return;
+    lastFrame = ts;
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#fff';
     for (const f of flakes){
-      f.y += f.vy; f.sw += .012; f.x += Math.sin(f.sw) * f.sa * .5; f.rot += f.vr;
+      f.y += f.vy * 2; f.sw += .024; f.x += Math.sin(f.sw) * f.sa; f.rot += f.vr * 2;
       if (f.y > H + 14) Object.assign(f, make(false));
       ctx.globalAlpha = f.a;
       if (f.glyph){
@@ -1343,19 +1408,24 @@ const Snow = (() => {
         ctx.fillText('❄', 0, 0); ctx.restore();
       } else { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
     }
+  }
+  function sync(){
+    cancelAnimationFrame(raf);
+    cv.hidden = !on || lost || document.hidden;
+    if (cv.hidden) return;
+    size();
+    lastFrame = 0;
     raf = requestAnimationFrame(frame);
   }
-  addEventListener('resize', () => on && size());
-  document.addEventListener('visibilitychange', () => {
-    if (!on || reduceMotion) return;
-    cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(frame);
-  });
+  addEventListener('resize', () => { if (!cv.hidden) size(); });
+  cv.addEventListener('contextlost', () => { lost = true; sync(); });
+  cv.addEventListener('contextrestored', () => { lost = false; scale = 0; sync(); });
+  document.addEventListener('visibilitychange', sync);
   return {
     set(v){
-      on = v; cancelAnimationFrame(raf);
-      if (on && !reduceMotion){ cv.style.display = ''; size(); raf = requestAnimationFrame(frame); }
-      else { ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+      on = v;
       $('#b-snow').classList.toggle('on', on);
+      sync();
     },
     get on(){ return on; },
   };
@@ -1369,11 +1439,16 @@ const PROFILE_COLORS = [
   ['#a86a32','#9a7f2c'],['#7a4fa8','#94457a'],['#6a4c9c','#56408a'],['#3e7f9a','#3a7a62'],
   ['#3f6aa8','#3f7c9e'],['#a84a6e','#a0653a'],['#5a6670','#444e58'],['#4a5560','#5e6873'],
 ];
-let patternUrl = null;
+let patternUrl = null, paintedPattern = '';
 function drawPattern(){
   // узор как в Telegram: эмодзи кольцами вокруг аватарки, на любой ширине окна
-  if (!patternUrl) return;
-  const box = $('#pf-pattern'), w = box.clientWidth || innerWidth, cx = w / 2, cy = 90;
+  if (tab !== 'profile' || sub) return;
+  const box = $('#pf-pattern'), w = box.clientWidth, cx = w / 2, cy = 90;
+  if (!w) return;
+  const key = patternUrl ? `${patternUrl}|${w}` : '';
+  if (key === paintedPattern) return;
+  paintedPattern = key;
+  if (!patternUrl){ box.replaceChildren(); box.style.removeProperty('--pat'); return; }
   const rings = [[92, 8, 30], [148, 12, 26], [205, 16, 22], [262, 20, 18], [330, 26, 16], [410, 32, 15]];
   const k = Math.max(1, w / 520);
   let html = '';
@@ -1410,7 +1485,8 @@ function applyProfile(d, fromCache){
   profileTop = pal[0];
   $('#pf-hero').style.setProperty('--pf1', pal[0]);
   $('#pf-hero').style.setProperty('--pf2', pal[1]);
-  if (d.pattern){ patternUrl = `${CONFIG.api}/api/emoji/${d.pattern}`; drawPattern(); }
+  patternUrl = d.pattern ? `${CONFIG.api}/api/emoji/${d.pattern}` : null;
+  drawPattern();
   if (d.status){ $('#p-status').src = `${CONFIG.api}/api/emoji/${d.status}`; $('#p-status').hidden = false; }
   S.balance = d.balance || 0; S.orders = d.orders || []; S.pending = d.pending || []; S.spent = d.spent || 0;
   S.refs = d.refs || 0; S.refIncome = d.refIncome || 0; S.refPct = d.refPct || 10; S.refLink = d.refLink || '';
@@ -1526,8 +1602,12 @@ document.addEventListener('click', e => {
   const w = t.closest('[data-wall]');
   if (w){
     tap('soft');
-    $$('.wall').forEach(x => x.classList.toggle('on', x === w));
-    setWall(w.dataset.wall); store.set('wall', w.dataset.wall); return;
+    setWall(w.dataset.wall).then(changed => {
+      if (!changed) return;
+      $$('.wall').forEach(x => x.classList.toggle('on', x.dataset.wall === wallId));
+      store.set('wall', wallId);
+    });
+    return;
   }
   const lu = t.closest('[data-url]');
   if (lu){ e.preventDefault(); tap(); return openLink(lu.dataset.url); }
@@ -1536,7 +1616,9 @@ document.addEventListener('click', e => {
   const l = t.closest('[data-link]'); if (l){ tap(); return openLink(CONFIG[l.dataset.link]); }
 });
 $('#b-wall').addEventListener('click', () => { tap(); openWalls(); });
+let snowChanged = false;
 $('#b-snow').addEventListener('click', () => {
+  snowChanged = true;
   tap('medium'); Snow.set(!Snow.on); store.set('snow', Snow.on ? '1' : '0');
   const b = $('#b-snow'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
   toast(Snow.on ? 'Новогодняя тема включена ❄' : 'Снег выключен', 'success');
@@ -1556,16 +1638,20 @@ function route(key, push){
   }
 }
 renderChips(); renderGrid(); hydrate();
+try{ tg && tg.ready(); }catch(e){}
 // обои уже стоят (скрипт в шапке) — запоминаем какие; снег — тоже сразу из памяти устройства
 const wl0 = ls.get('wall');
 wallId = WALLS.some(w => w.id === wl0) ? wl0 : 'standard';
 Snow.set(ls.get('snow') !== '0');      // снег включён по умолчанию — новогодняя тема
-// потом сверяемся с облаком Telegram (выбор с другого устройства)
-Promise.all([store.get('wall'), store.get('snow')]).then(([wl, sn]) => {
-  if (wl && wl !== wallId && WALLS.some(w => w.id === wl)){ setWall(wl, false); ls.set('wall', wl); }
-  const snowOn = sn !== '0';
-  if (snowOn !== Snow.on) Snow.set(snowOn);
-  ls.set('snow', snowOn ? '1' : '0');
+// Не перезаписываем выбор, сделанный, пока отвечало облако Telegram.
+store.get('wall').then(async wl => {
+  if (wallLoad || !wl || wl === wallId || !WALLS.some(w => w.id === wl)) return;
+  if (await setWall(wl, false)) ls.set('wall', wallId);
+});
+store.get('snow').then(sn => {
+  if (snowChanged || sn == null) return;
+  Snow.set(sn !== '0');
+  ls.set('snow', sn);
 });
 // баланс и покупки — сразу из прошлого раза, свежие данные придут следом
 if (user){ try{ const c = JSON.parse(ls.get('me_' + user.id) || 'null'); if (c) applyProfile(c, true); }catch(e){} }
