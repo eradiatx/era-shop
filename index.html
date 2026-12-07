@@ -387,7 +387,12 @@ button{cursor:pointer}
   .nav-pill,.nav-solo{background:rgba(30,30,34,.97)}
   .shade{background:rgba(0,0,0,.64);transition:opacity .3s}
 }
-/* Telegram Desktop на Windows: закреплённые панели без размытия поверх прокрутки. */
+/* Telegram Desktop на Windows: прокручивается содержимое, а не весь документ WebView. */
+html.tg-windows,.tg-windows body{height:100%;overflow:hidden;overscroll-behavior:none}
+.tg-windows body{position:relative;min-height:0}
+.tg-windows .app{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.tg-windows .chips{position:relative}
+.tg-windows :is(.nav,.buybar,.sheet,.shade,.toast){position:absolute}
 .tg-windows :is(.hbtn,.bal-plus,.pf-bal,.nav-pill,.nav-solo,.shade){backdrop-filter:none;-webkit-backdrop-filter:none}
 .tg-windows .hbtn:not(.on),.tg-windows .bal-plus{background:rgba(0,0,0,.52)}
 .tg-windows :is(.nav-pill,.nav-solo){background:rgba(30,30,34,.97)}
@@ -689,7 +694,7 @@ const SVG = {
 /* ====== Telegram ====== */
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTg = !!(tg && tg.initData);
-const telegramWindows = tg?.platform === 'tdesktop' && /Windows/i.test(navigator.userAgent);
+const telegramWindows = tg?.platform === 'tdesktop' && /Windows/i.test(navigator.userAgentData?.platform || navigator.userAgent);
 let desktopScrolling = false;
 if (telegramWindows) document.documentElement.classList.add('tg-windows');
 const BG = '#000000';
@@ -702,6 +707,8 @@ const tap = (k='light') => { try{ tg && tg.HapticFeedback.impactOccurred(k) }cat
 const user = inTg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
+const pageScroll = telegramWindows ? $('.app') : window;
+const pageY = () => telegramWindows ? pageScroll.scrollTop : window.scrollY;
 const rub = n => Number(n || 0).toLocaleString('ru-RU');
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const plural = (n, f) => f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2];
@@ -836,18 +843,18 @@ function go(t){
   showView(t);
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === t));
   $('#nav').classList.remove('hide', 'compact'); $('#buybar').classList.remove('on');
-  window.scrollTo(0, 0);
+  pageScroll.scrollTo(0, 0);
   header(t === 'profile' ? profileTop : BG);
   if (tg && tg.BackButton) tg.BackButton.hide();
   if (t === 'orders') renderOrders();
 }
 function openSub(name, key, push = true){
-  if (!sub && tab === 'shop') shopY = window.scrollY;
+  if (!sub && tab === 'shop') shopY = pageY();
   sub = name;
   showView(name);
   $('#nav').classList.add('hide');
   $('#buybar').classList.toggle('on', name === 'product');
-  window.scrollTo(0, 0);
+  pageScroll.scrollTo(0, 0);
   header(BG);
   if (push) history.pushState({ sub: name, key }, '', '#' + key);
   if (tg && tg.BackButton) tg.BackButton.show();
@@ -855,7 +862,7 @@ function openSub(name, key, push = true){
 function closeSub(){
   const y = tab === 'shop' ? shopY : 0;
   go(tab);
-  window.scrollTo(0, y);
+  pageScroll.scrollTo(0, y);
 }
 function back(){
   if ($('#sheet').classList.contains('on')) return closeSheet();
@@ -1459,7 +1466,7 @@ if (telegramWindows){
     syncEmojis();
     Snow.sync();
   }
-  window.addEventListener('scroll', () => {
+  pageScroll.addEventListener('scroll', () => {
     if (!desktopScrolling) setScrolling(true);
     clearTimeout(scrollEnd);
     scrollEnd = setTimeout(() => setScrolling(false), 180);
@@ -1669,7 +1676,10 @@ function route(key, push){
   if (['orders', 'info', 'profile', 'shop'].includes(key)){ go(key); if (key === 'profile') requestAnimationFrame(drawPattern); return; }
   if (key === 'catalog'){
     history.scrollRestoration = 'manual';
-    setTimeout(() => window.scrollTo(0, $('#chips').getBoundingClientRect().top + window.scrollY), 300);
+    setTimeout(() => {
+      const top = telegramWindows ? pageScroll.getBoundingClientRect().top : 0;
+      pageScroll.scrollTo(0, $('#chips').getBoundingClientRect().top - top + pageY());
+    }, 300);
   }
 }
 renderChips(); renderGrid(); hydrate();
