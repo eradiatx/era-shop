@@ -387,6 +387,15 @@ button{cursor:pointer}
   .nav-pill,.nav-solo{background:rgba(30,30,34,.97)}
   .shade{background:rgba(0,0,0,.64);transition:opacity .3s}
 }
+/* Telegram Desktop на Windows: закреплённые панели без размытия поверх прокрутки. */
+.tg-windows :is(.hbtn,.bal-plus,.pf-bal,.nav-pill,.nav-solo,.shade){backdrop-filter:none;-webkit-backdrop-filter:none}
+.tg-windows .hbtn:not(.on),.tg-windows .bal-plus{background:rgba(0,0,0,.52)}
+.tg-windows :is(.nav-pill,.nav-solo){background:rgba(30,30,34,.97)}
+.tg-windows .shade{background:rgba(0,0,0,.64);transition:opacity .3s}
+.tg-windows .nav{left:0;right:0;width:max-content;margin-inline:auto;transform:none;transition:none}
+.tg-windows .nav.hide,.tg-windows .buybar:not(.on){visibility:hidden}
+.tg-windows #snow{position:absolute;z-index:1}
+.tg-windows.scrolling :is(.ico[data-i] svg,.s-yt,.bell svg){animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.ico svg,.ico svg *,.s-yt,.bell svg{animation:none!important}.hero-wall{transition:none}}
 @media (max-width:360px){.nav-pill button{width:66px}.card{min-height:180px}}
 </style>
@@ -680,6 +689,9 @@ const SVG = {
 /* ====== Telegram ====== */
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTg = !!(tg && tg.initData);
+const telegramWindows = tg?.platform === 'tdesktop' && /Windows/i.test(navigator.userAgent);
+let desktopScrolling = false;
+if (telegramWindows) document.documentElement.classList.add('tg-windows');
 const BG = '#000000';
 if (tg){
   try{ tg.expand(); }catch(e){}
@@ -733,22 +745,26 @@ async function post(path, data){
 const ANIM = {};
 const loadAnim = ch => ANIM[ch] ||= fetch(`${CONFIG.api}/api/anim/${encodeURIComponent(ch)}`).then(r => { if (!r.ok) throw 0; return r.text(); });
 function animateEmoji(el){
-  if (!window.lottie || reduceMotion || el.dataset.loading) return;
+  if (!window.lottie || reduceMotion || desktopScrolling || document.hidden || el.dataset.loading) return;
   el.dataset.loading = 1;
   const ch = el.dataset.emo;
   loadAnim(ch).then(txt => {
-    if (!el.isConnected || (io && !el._visible)) { delete el.dataset.loading; return; }
+    if (!el.isConnected || desktopScrolling || (io && !el._visible)) { delete el.dataset.loading; return; }
     const data = JSON.parse(txt);
     el.textContent = ''; el.classList.remove('txt');
     el._anim = lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: !document.hidden,
       animationData: data, rendererSettings: { progressiveLoad: true } });
   }).catch(() => { el.textContent = ch; el.classList.add('txt'); });
 }
+function syncEmoji(el){
+  if (desktopScrolling || document.hidden || (io && !el._visible)) el._anim?.pause();
+  else if (el._anim) el._anim.play();
+  else animateEmoji(el);
+}
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
   const el = e.target;
   el._visible = e.isIntersecting;
-  if (el._anim) (el._visible && !document.hidden) ? el._anim.play() : el._anim.pause();
-  else if (el._visible) animateEmoji(el);
+  syncEmoji(el);
 })) : null;
 const emo = (ch, cls = '') => `<span class="emo ${cls}" data-emo="${ch}"></span>`;
 function hydrate(root = document){
@@ -760,14 +776,9 @@ function hydrate(root = document){
     else animateEmoji(el);
   });
 }
-$('#emoji-runtime').addEventListener('load', () => {
-  $$('.emo[data-ok]').forEach(el => { if (!io || el._visible) animateEmoji(el); });
-});
-document.addEventListener('visibilitychange', () => {
-  $$('.emo[data-ok]').forEach(el => {
-    if (el._anim) (!document.hidden && (!io || el._visible)) ? el._anim.play() : el._anim.pause();
-  });
-});
+const syncEmojis = () => $$('.emo[data-ok]').forEach(syncEmoji);
+$('#emoji-runtime').addEventListener('load', syncEmojis);
+document.addEventListener('visibilitychange', syncEmojis);
 function setHTML(el, html){
   el.querySelectorAll('.emo').forEach(x => { try{ x._anim && x._anim.destroy(); io && io.unobserve(x); }catch(e){} });
   el.innerHTML = html;
@@ -863,7 +874,7 @@ const backBtn = () => inTg ? '' : `<button class="pp-back" data-act="back">${SVG
 
 // Границы разнесены, чтобы панель не перескакивала при каждом движении инерции.
 window.addEventListener('scroll', () => {
-  if (sub) return;
+  if (sub || telegramWindows) return;
   const y = window.scrollY, nav = $('#nav');
   if (y > 100) nav.classList.add('compact');
   else if (y < 65) nav.classList.remove('compact');
@@ -1368,16 +1379,20 @@ function openWalls(){
 /* ====== Новогодняя тема: снег ====== */
 const Snow = (() => {
   const cv = $('#snow');
+  const hero = telegramWindows ? $('#hero') : null;
+  if (hero) hero.prepend(cv);
   let ctx;
   try{ ctx = cv.getContext('2d'); }catch(e){}
   if (!ctx || reduceMotion){
     $('#b-snow').disabled = true;
-    return { on: false, set(){} };
+    return { on: false, set(){}, sync(){} };
   }
   const flakes = [];
   let raf = 0, lastFrame = 0, on = false, lost = false, W = 0, H = 0, scale = 0;
+  let visible = !hero || !('IntersectionObserver' in window);
   function size(){
-    const w = innerWidth, h = innerHeight;
+    const w = hero ? hero.clientWidth : innerWidth, h = hero ? hero.clientHeight : innerHeight;
+    if (!w || !h) return;
     const dpr = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1000000 / Math.max(1, w * h)));
     if (w === W && h === H && dpr === scale) return;
     W = w; H = h; scale = dpr;
@@ -1411,8 +1426,8 @@ const Snow = (() => {
   }
   function sync(){
     cancelAnimationFrame(raf);
-    cv.hidden = !on || lost || document.hidden;
-    if (cv.hidden) return;
+    cv.hidden = !on || lost || !visible || document.hidden;
+    if (cv.hidden || desktopScrolling) return;
     size();
     lastFrame = 0;
     raf = requestAnimationFrame(frame);
@@ -1421,15 +1436,35 @@ const Snow = (() => {
   cv.addEventListener('contextlost', () => { lost = true; sync(); });
   cv.addEventListener('contextrestored', () => { lost = false; scale = 0; sync(); });
   document.addEventListener('visibilitychange', sync);
+  if (hero && 'IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(hero);
   return {
     set(v){
       on = v;
       $('#b-snow').classList.toggle('on', on);
       sync();
     },
+    sync,
     get on(){ return on; },
   };
 })();
+
+if (telegramWindows){
+  let scrollEnd;
+  function setScrolling(value){
+    desktopScrolling = value;
+    document.documentElement.classList.toggle('scrolling', value);
+    syncEmojis();
+    Snow.sync();
+  }
+  window.addEventListener('scroll', () => {
+    if (!desktopScrolling) setScrolling(true);
+    clearTimeout(scrollEnd);
+    scrollEnd = setTimeout(() => setScrolling(false), 180);
+  }, { passive: true });
+}
 
 /* ====== Профиль: цвет, узор и цифры из бота ====== */
 // цвета фона профиля Telegram (номер палитры → верх и низ градиента), подобраны под тёмную тему
